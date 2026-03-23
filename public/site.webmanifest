@@ -1,0 +1,15 @@
+{
+  "name": "Urbanist Singapore",
+  "short_name": "Urbanist SG",
+  "start_url": "/urbanist-singapore-clone/",
+  "display": "standalone",
+  "background_color": "#f3efe6",
+  "theme_color": "#8a704a",
+  "icons": [
+    {
+      "src": "/urbanist-singapore-clone/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

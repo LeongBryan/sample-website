@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://leongbryan.github.io/urbanist-singapore-clone/sitemap-index.xml

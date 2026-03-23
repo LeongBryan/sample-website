@@ -1,0 +1,119 @@
+---
+import '@fontsource/montserrat/400.css';
+import '@fontsource/montserrat/500.css';
+import '@fontsource/montserrat/600.css';
+import '@fontsource/montserrat/700.css';
+import '@fontsource/fraunces/400.css';
+import '@fontsource/fraunces/600.css';
+import '@fontsource/fraunces/700.css';
+import '../styles/global.css';
+import { siteConfig } from '../data/site';
+
+const baseUrl = import.meta.env.BASE_URL;
+const withBase = (path: string) => `${baseUrl.replace(/\/?$/, '/')}${path.replace(/^\/+/, '')}`;
+const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site) : Astro.url;
+const ogImage = Astro.site ? new URL(withBase('images/og-card.svg'), Astro.site) : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{siteConfig.meta.title}</title>
+		<meta name="description" content={siteConfig.meta.description} />
+		<meta name="theme-color" content={siteConfig.meta.themeColor} />
+		<link rel="canonical" href={canonicalUrl.href} />
+		<link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+		<link rel="manifest" href={withBase('site.webmanifest')} />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={siteConfig.meta.title} />
+		<meta property="og:description" content={siteConfig.meta.description} />
+		<meta property="og:url" content={canonicalUrl.href} />
+		{ogImage && <meta property="og:image" content={ogImage.href} />}
+		<meta name="twitter:card" content="summary_large_image" />
+		{ogImage && <meta name="twitter:image" content={ogImage.href} />}
+	</head>
+	<body>
+		<slot />
+
+		<script is:inline>
+			const initSiteUi = () => {
+				const header = document.querySelector('[data-header]');
+				const toggle = document.querySelector('[data-menu-toggle]');
+				const menu = document.querySelector('[data-menu]');
+				const revealItems = document.querySelectorAll('[data-reveal]');
+				const navLinks = document.querySelectorAll('[data-section-link]');
+				const sections = document.querySelectorAll('section[id]');
+
+				const closeMenu = () => {
+					header?.classList.remove('is-open');
+					toggle?.setAttribute('aria-expanded', 'false');
+					menu?.setAttribute('data-open', 'false');
+				};
+
+				toggle?.addEventListener('click', () => {
+					const isOpen = header?.classList.toggle('is-open');
+					toggle.setAttribute('aria-expanded', String(Boolean(isOpen)));
+					menu?.setAttribute('data-open', String(Boolean(isOpen)));
+				});
+
+				document.querySelectorAll('[data-menu-link]').forEach((link) => {
+					link.addEventListener('click', closeMenu);
+				});
+
+				const syncHeader = () => {
+					header?.classList.toggle('is-scrolled', window.scrollY > 10);
+				};
+
+				syncHeader();
+				window.addEventListener('scroll', syncHeader, { passive: true });
+
+				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+					revealItems.forEach((item) => item.classList.add('is-visible'));
+				} else {
+					const revealObserver = new IntersectionObserver(
+						(entries, observer) => {
+							entries.forEach((entry) => {
+								if (!entry.isIntersecting) return;
+								entry.target.classList.add('is-visible');
+								observer.unobserve(entry.target);
+							});
+						},
+						{ threshold: 0.15, rootMargin: '0px 0px -10% 0px' },
+					);
+
+					revealItems.forEach((item) => revealObserver.observe(item));
+				}
+
+				if (sections.length && navLinks.length) {
+					const sectionObserver = new IntersectionObserver(
+						(entries) => {
+							const active = entries
+								.filter((entry) => entry.isIntersecting)
+								.sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+							if (!active) return;
+							const id = active.target.id;
+
+							navLinks.forEach((link) => {
+								const isActive = link.getAttribute('href') === `#${id}`;
+								link.classList.toggle('is-active', isActive);
+							});
+						},
+						{ rootMargin: '-35% 0px -45% 0px', threshold: [0.25, 0.5, 0.75] },
+					);
+
+					sections.forEach((section) => sectionObserver.observe(section));
+				}
+			};
+
+			if (document.readyState === 'loading') {
+				document.addEventListener('DOMContentLoaded', initSiteUi, { once: true });
+			} else {
+				initSiteUi();
+			}
+		</script>
+	</body>
+</html>

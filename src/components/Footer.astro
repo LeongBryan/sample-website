@@ -1,0 +1,57 @@
+---
+import type { ContactMethod, NavItem } from '../data/site';
+
+interface Props {
+	navItems: NavItem[];
+	methods: ContactMethod[];
+	logoSrc: string;
+}
+
+const { navItems, methods, logoSrc } = Astro.props;
+---
+
+<footer class="site-footer">
+	<div class="shell site-footer__grid">
+		<div>
+			<a class="brand brand--footer" href="#home">
+				<img src={logoSrc} alt="" width="42" height="42" />
+				<div>
+					<span class="brand__kicker">Urban Stories</span>
+					<span class="brand__name">Urbanist Singapore</span>
+				</div>
+			</a>
+			<p class="site-footer__tagline">Stories in stone, street, and skyline.</p>
+		</div>
+
+		<div>
+			<p class="card-kicker">Navigate</p>
+			<ul class="footer-list">
+				{
+					navItems.map((item) => (
+						<li>
+							<a href={item.href}>{item.label}</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+
+		<div>
+			<p class="card-kicker">Contact</p>
+			<ul class="footer-list">
+				{
+					methods.map((method) => (
+						<li>
+							<a href={method.href}>{method.value}</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</div>
+
+	<div class="shell site-footer__bottom">
+		<p>&copy; 2026 Urbanist Singapore</p>
+		<p>Built as a static Astro site for GitHub Pages.</p>
+	</div>
+</footer>
